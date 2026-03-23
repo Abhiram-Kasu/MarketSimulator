@@ -2,12 +2,13 @@ package org.abhiramkasu.ui
 
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import org.abhiramkasu.ui.simulation.jvm.JvmSimulationRunner
 
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
-        title = "ui",
+        title = "MarketSim Dashboard",
     ) {
-        App()
+        App(runnerFactory = { JvmSimulationRunner() })
     }
 }

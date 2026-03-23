@@ -1,7 +1,9 @@
+@file:OptIn(kotlin.time.ExperimentalTime::class)
+
 package marketsim.core
 
-import java.time.Instant
-import java.util.UUID
+import kotlinx.datetime.Instant
+import kotlin.random.Random
 
 // ─── Primitive Domain Types ────────────────────────────────────────────────
 
@@ -18,7 +20,7 @@ enum class OrderStatus { PENDING, PARTIALLY_FILLED, FILLED, CANCELLED }
 // ─── Order ─────────────────────────────────────────────────────────────────
 
 data class Order(
-    val id: OrderId        = UUID.randomUUID().toString(),
+    val id: OrderId        = newId("ord"),
     val agentId: AgentId,
     val side: OrderSide,
     val price: Price,
@@ -31,7 +33,7 @@ data class Order(
 // ─── Trade ─────────────────────────────────────────────────────────────────
 
 data class Trade(
-    val id: String         = UUID.randomUUID().toString(),
+    val id: String         = newId("trd"),
     val buyOrderId: OrderId,
     val sellOrderId: OrderId,
     val buyerAgentId: AgentId,
@@ -39,7 +41,7 @@ data class Trade(
     val price: Price,
     val quantity: Quantity,
     val tick: Tick,
-    val timestamp: Instant = Instant.now(),
+    val timestamp: Instant = Instant.parse("1970-01-01T00:00:00Z"),
 )
 
 // ─── Market Metrics ─────────────────────────────────────────────────────────
@@ -53,3 +55,9 @@ data class MarketMetrics(
     val priceHistory: List<Price>,
     val openOrders: Int,
 )
+
+private fun newId(prefix: String): String {
+    val token = Random.nextLong().toString(16).removePrefix("-")
+    return "$prefix-$token"
+}
+

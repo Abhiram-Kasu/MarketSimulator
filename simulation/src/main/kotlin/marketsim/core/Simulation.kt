@@ -73,7 +73,7 @@ class Simulation(private val config: SimulationConfig) {
             agent.act(snapshot) { order ->
                 market.submitOrder(order).getOrElse {
                     // Log but don't crash — a single agent's bad order shouldn't halt the sim
-                    System.err.println("[WARN] Agent ${agent.id} order rejected: ${it.message}")
+                    println("[WARN] Agent ${agent.id} order rejected: ${it.message}")
                 }
             }
         }

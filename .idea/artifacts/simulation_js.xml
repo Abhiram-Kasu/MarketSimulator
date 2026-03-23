@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="simulation-js">
+    <output-path>$PROJECT_DIR$/simulation/build/libs</output-path>
+    <root id="archive" name="simulation-js.jar">
+      <element id="module-output" name="MarketSim.simulation.jsMain" />
+    </root>
+  </artifact>
+</component>

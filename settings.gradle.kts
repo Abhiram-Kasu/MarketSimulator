@@ -1,3 +1,18 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+
+    plugins {
+        id("org.jetbrains.kotlin.multiplatform") version "2.2.21"
+        id("org.jetbrains.compose") version "1.10.0"
+        id("org.jetbrains.kotlin.plugin.compose") version "2.2.21"
+        id("org.jetbrains.compose.hot-reload") version "1.0.0"
+    }
+}
+
 // The settings file is the entry point of every Gradle build.
 // Its primary purpose is to define the subprojects.
 // It is also used for some aspects of project-wide configuration, like managing plugins, dependencies, etc.
