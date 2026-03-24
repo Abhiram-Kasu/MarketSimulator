@@ -1,18 +1,6 @@
 package marketsim.core
 
 
-
-// ─── Observer Pattern ──────────────────────────────────────────────────────
-//
-//  The Market publishes typed MarketEvents to a MarketEventBus.
-//  Observers register against the bus and are notified without any coupling
-//  to the core simulation engine.
-//
-//  UI, logging, and metrics components all implement MarketObserver and
-//  subscribe to the bus independently.
-
-// ─── Event Hierarchy ───────────────────────────────────────────────────────
-
 sealed class MarketEvent {
 
     /** Emitted when the market transitions to a new lifecycle state. */
@@ -38,13 +26,10 @@ sealed class MarketEvent {
     data class SimulationEnded(val totalTrades: Int, val finalTick: Tick) : MarketEvent()
 }
 
-// ─── Observer Interface ────────────────────────────────────────────────────
-
 interface MarketObserver {
     fun onEvent(event: MarketEvent)
 }
 
-// ─── Event Bus ─────────────────────────────────────────────────────────────
 
 class MarketEventBus {
     private val observers = mutableListOf<MarketObserver>()
@@ -62,7 +47,6 @@ class MarketEventBus {
     }
 }
 
-// ─── Built-in Observers ────────────────────────────────────────────────────
 
 /**
  * Accumulates a complete history of market metrics, one entry per tick.

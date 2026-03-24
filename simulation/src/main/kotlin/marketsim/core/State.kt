@@ -1,16 +1,6 @@
 package marketsim.core
 
 
-// ─── State Pattern ─────────────────────────────────────────────────────────
-//
-//  The market progresses through a fixed lifecycle each tick:
-//
-//    CLOSED ──► OPEN ──► CLEARING ──► SETTLED ──► CLOSED (next tick)
-//
-//  Each MarketState subclass encapsulates the behaviour legal in that state.
-//  The Market delegates all lifecycle-dependent operations to its current
-//  state object, eliminating scattered conditionals.
-
 enum class MarketLifecycle { CLOSED, OPEN, CLEARING, SETTLED }
 
 

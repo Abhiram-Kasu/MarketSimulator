@@ -1,6 +1,5 @@
 package marketsim.core
 
-// ─── Order Book ────────────────────────────────────────────────────────────
 
 class OrderBook {
     private val _buys  = mutableListOf<Order>()
@@ -53,15 +52,6 @@ class OrderBook {
         }
 }
 
-// ─── Market ────────────────────────────────────────────────────────────────
-//
-//  The Market is the central aggregate. It owns:
-//    • The order book
-//    • Its current MarketState (State pattern)
-//    • References to the pluggable strategies (Strategy pattern)
-//    • The event bus (Observer pattern)
-//
-//  It does NOT instantiate agents — that is the Simulation's job via the factory.
 
 class Market(
     val pricingStrategy:  PricingStrategy,
@@ -70,7 +60,6 @@ class Market(
 ) {
     val orderBook = OrderBook()
 
-    // ── Mutable state (package-private via internal) ──
     internal var currentState: MarketState = ClosedState
     internal var currentTick: Tick = 0
     internal var currentTickVolume: Quantity = 0
@@ -81,8 +70,6 @@ class Market(
     val lastPrice: Price?          get() = priceHistory.lastOrNull()
     val totalVolume: Quantity       get() = allTrades.sumOf { it.quantity }
 
-    // ── State transitions ─────────────────────────────────────────────────
-
     internal fun transition(next: MarketState) {
         val prev = currentState
         currentState.onExit(this)
@@ -90,8 +77,6 @@ class Market(
         currentState.onEnter(this)
         bus.publish(MarketEvent.StateChanged(previous = prev.lifecycle, next = next.lifecycle, tick = currentTick))
     }
-
-    // ── Public API (delegates to state) ───────────────────────────────────
 
     fun open(): Result<Unit>                  = currentState.open(this)
     fun submitOrder(order: Order): Result<Unit> = currentState.submitOrder(this, order)
@@ -106,7 +91,6 @@ class Market(
         return cancelled
     }
 
-    // ── Metrics builder (called by SettledState.onEnter) ──────────────────
 
     internal fun buildMetrics(): MarketMetrics {
         val bid = orderBook.bestBid

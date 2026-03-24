@@ -2,7 +2,6 @@ package marketsim.core
 
 import kotlin.random.Random
 
-// ─── Agent Abstraction ─────────────────────────────────────────────────────
 
 /**
  * A market participant. Each tick the simulation calls [act], giving the agent
@@ -27,7 +26,6 @@ data class MarketSnapshot(
     val myOpenOrders: List<Order>,
 )
 
-// ─── Concrete Agent Implementations ───────────────────────────────────────
 
 /**
  * Submits random buy orders within a configurable price band.
@@ -126,10 +124,6 @@ class MarketMaker(
     }
 }
 
-// ─── Factory Pattern ───────────────────────────────────────────────────────
-//
-//  AgentFactory decouples agent construction from the simulation engine.
-//  The engine calls factory.create(spec) without knowing how agents are built.
 
 sealed class AgentSpec {
     data class RandomBuyerSpec(

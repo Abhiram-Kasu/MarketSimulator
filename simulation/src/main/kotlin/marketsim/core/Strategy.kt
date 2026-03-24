@@ -1,15 +1,5 @@
 package marketsim.core
 
-// ─── Strategy Pattern ──────────────────────────────────────────────────────
-//
-//  Two strategy axes:
-//    1. PricingStrategy  — determines the execution price for a matched pair
-//    2. ClearingStrategy — determines which orders match each other
-//
-//  The Market holds references to both and delegates all algorithm decisions
-//  to them, keeping the market engine itself policy-agnostic.
-
-// ─── Pricing Strategy ──────────────────────────────────────────────────────
 
 /**
  * Encapsulates how the execution price is computed from a matched buy/sell pair.

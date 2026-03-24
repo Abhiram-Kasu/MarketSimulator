@@ -5,7 +5,6 @@ package marketsim.core
 import kotlinx.datetime.Instant
 import kotlin.random.Random
 
-// ─── Primitive Domain Types ────────────────────────────────────────────────
 
 typealias AgentId   = String
 typealias OrderId   = String
@@ -17,7 +16,6 @@ enum class OrderSide { BUY, SELL }
 
 enum class OrderStatus { PENDING, PARTIALLY_FILLED, FILLED, CANCELLED }
 
-// ─── Order ─────────────────────────────────────────────────────────────────
 
 data class Order(
     val id: OrderId        = newId("ord"),
@@ -30,7 +28,6 @@ data class Order(
     var status: OrderStatus    = OrderStatus.PENDING,
 )
 
-// ─── Trade ─────────────────────────────────────────────────────────────────
 
 data class Trade(
     val id: String         = newId("trd"),
@@ -44,7 +41,6 @@ data class Trade(
     val timestamp: Instant = Instant.parse("1970-01-01T00:00:00Z"),
 )
 
-// ─── Market Metrics ─────────────────────────────────────────────────────────
 
 data class MarketMetrics(
     val tick: Tick,

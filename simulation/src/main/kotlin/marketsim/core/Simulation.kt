@@ -1,6 +1,5 @@
 package marketsim.core
 
-// ─── Simulation Configuration ──────────────────────────────────────────────
 
 data class SimulationConfig(
     val totalTicks: Int,
@@ -11,17 +10,6 @@ data class SimulationConfig(
     val agentFactory: AgentFactory         = DefaultAgentFactory(),
 )
 
-// ─── Simulation Engine ─────────────────────────────────────────────────────
-//
-//  Drives the market through [totalTicks] discrete time steps.
-//  Each tick:
-//    1. Open the market
-//    2. Let every agent act (submit orders)
-//    3. Begin clearing (match orders → trades)
-//    4. Market auto-settles, emitting TickCompleted via the bus
-//    5. Prune stale orders from the book
-//
-//  Callers wire up observers BEFORE calling run().
 
 class Simulation(private val config: SimulationConfig) {
 
@@ -95,7 +83,6 @@ class Simulation(private val config: SimulationConfig) {
     )
 }
 
-// ─── Simulation Result ─────────────────────────────────────────────────────
 
 data class SimulationResult(
     val trades: List<Trade>,
