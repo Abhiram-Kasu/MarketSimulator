@@ -1,7 +1,6 @@
 package marketsim.core
 
-import java.io.ByteArrayOutputStream
-import java.io.PrintStream
+
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
