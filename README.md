@@ -11,7 +11,6 @@ This project uses [Gradle](https://gradle.org/) and a multi-module layout.
 
 Use the Gradle wrapper from the project root:
 
-- `./gradlew :simulation:test`
 - `./gradlew :simulation:build`
 - `./gradlew :ui:composeApp:run`
 - `./gradlew :ui:composeApp:wasmJsBrowserDevelopmentRun`
@@ -59,4 +58,4 @@ The project includes meaningful unit tests covering critical logic in the `simul
 4.  **Market Lifecycle**: Tests ensure that orders cannot be submitted when the market is in the `CLOSED` state.
 5.  **State Management**: `MarketAndStateTest` confirms that `pruneSettled()` correctly removes old filled/cancelled orders to keep memory usage in check.
 
-Run tests with: `./gradlew :simulation:test`
+Run tests with: `./gradlew :simulation:jvmTest`
