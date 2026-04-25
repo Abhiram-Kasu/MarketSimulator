@@ -41,7 +41,6 @@ data class Trade(
     val timestamp: Instant = Instant.parse("1970-01-01T00:00:00Z"),
 )
 
-
 data class MarketMetrics(
     val tick: Tick,
     val lastPrice: Price?,

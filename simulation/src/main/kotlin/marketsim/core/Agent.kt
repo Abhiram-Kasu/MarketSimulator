@@ -124,7 +124,6 @@ class MarketMaker(
     }
 }
 
-
 sealed class AgentSpec {
     data class RandomBuyerSpec(
         val id: AgentId,

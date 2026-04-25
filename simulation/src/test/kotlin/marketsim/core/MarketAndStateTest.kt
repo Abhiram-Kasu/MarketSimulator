@@ -136,14 +136,41 @@ class MarketAndStateTest {
 
         assertTrue(ClosedState.beginClearing(market).isFailure)
         assertTrue(ClosedState.submitOrder(market, Order(agentId = "a", side = OrderSide.BUY, price = 1.0, quantity = 1, issuedAt = 1)).isFailure)
+        assertTrue(ClosedState.settle(market).isFailure)
 
         market.currentTick = 1
         market.open().getOrThrow()
         assertTrue(OpenState.open(market).isFailure)
+        assertTrue(OpenState.settle(market).isFailure)
 
         market.beginClearing().getOrThrow() // now settled
         assertTrue(SettledState.submitOrder(market, Order(agentId = "a", side = OrderSide.BUY, price = 1.0, quantity = 1, issuedAt = 1)).isFailure)
         assertTrue(SettledState.beginClearing(market).isFailure)
+        assertTrue(SettledState.settle(market).isFailure)
+    }
+
+    @Test
+    fun `market state interface default methods return failures`() {
+        val market = Market(MidpointPricingStrategy, ContinuousDoubleAuctionStrategy)
+        val order = Order(agentId = "a", side = OrderSide.BUY, price = 1.0, quantity = 1, issuedAt = 1)
+
+        // ClosedState does not override submitOrder, beginClearing, or settle
+        assertTrue((ClosedState as MarketState).submitOrder(market, order).exceptionOrNull() is IllegalStateException)
+        assertTrue((ClosedState as MarketState).beginClearing(market).exceptionOrNull() is IllegalStateException)
+        assertTrue((ClosedState as MarketState).settle(market).exceptionOrNull() is IllegalStateException)
+        
+        // OpenState does not override settle or open
+        assertTrue((OpenState as MarketState).settle(market).exceptionOrNull() is IllegalStateException)
+        assertTrue((OpenState as MarketState).open(market).exceptionOrNull() is IllegalStateException)
+        
+        // ClearingState does not override submitOrder or open
+        assertTrue((ClearingState as MarketState).submitOrder(market, order).exceptionOrNull() is IllegalStateException)
+        assertTrue((ClearingState as MarketState).open(market).exceptionOrNull() is IllegalStateException)
+        
+        // SettledState does not override submitOrder, beginClearing, or settle
+        assertTrue((SettledState as MarketState).submitOrder(market, order).exceptionOrNull() is IllegalStateException)
+        assertTrue((SettledState as MarketState).beginClearing(market).exceptionOrNull() is IllegalStateException)
+        assertTrue((SettledState as MarketState).settle(market).exceptionOrNull() is IllegalStateException)
     }
 
     @Test
@@ -174,5 +201,3 @@ class MarketAndStateTest {
         }
     }
 }
-
-

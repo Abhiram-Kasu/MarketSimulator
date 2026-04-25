@@ -47,7 +47,6 @@ class MarketEventBus {
     }
 }
 
-
 /**
  * Accumulates a complete history of market metrics, one entry per tick.
  * Used by the UI layer to render charts.
@@ -65,18 +64,18 @@ class MetricsObserver : MarketObserver {
  * Simple console logger. In production, replace the println calls with a
  * real logging framework (SLF4J, etc.).
  */
-class LoggingObserver(private val verbose: Boolean = false) : MarketObserver {
+class LoggingObserver(private val verbose: Boolean = false, private val loggerCallback: (String) -> Unit) : MarketObserver {
     override fun onEvent(event: MarketEvent) {
         when (event) {
             is MarketEvent.TradeExecuted  ->
-                println("[T${event.tick}] TRADE  qty=${event.trade.quantity} @ ${event.trade.price}")
+                loggerCallback("[T${event.tick}] TRADE  qty=${event.trade.quantity} @ ${event.trade.price}")
             is MarketEvent.StateChanged   ->
-                println("[T${event.tick}] STATE  ${event.previous} → ${event.next}")
+                loggerCallback("[T${event.tick}] STATE  ${event.previous} → ${event.next}")
             is MarketEvent.TickCompleted  ->
-                if (verbose) println("[T${event.metrics.tick}] TICK   vol=${event.metrics.volumeThisTick} lastPx=${event.metrics.lastPrice}")
+                if (verbose) loggerCallback("[T${event.metrics.tick}] TICK   vol=${event.metrics.volumeThisTick} lastPx=${event.metrics.lastPrice}")
             is MarketEvent.SimulationEnded ->
-                println("SIMULATION ENDED  totalTrades=${event.totalTrades}  finalTick=${event.finalTick}")
-            else -> if (verbose) println(event)
+                loggerCallback("SIMULATION ENDED  totalTrades=${event.totalTrades}  finalTick=${event.finalTick}")
+            else -> if (verbose) loggerCallback(event.toString())
         }
     }
 }

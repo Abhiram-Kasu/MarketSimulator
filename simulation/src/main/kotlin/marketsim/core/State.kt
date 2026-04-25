@@ -1,6 +1,5 @@
 package marketsim.core
 
-
 enum class MarketLifecycle { CLOSED, OPEN, CLEARING, SETTLED }
 
 

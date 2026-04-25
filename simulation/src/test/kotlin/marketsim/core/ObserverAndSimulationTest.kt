@@ -1,6 +1,5 @@
 package marketsim.core
 
-
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -9,6 +8,58 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class ObserverAndSimulationTest {
+
+
+    @Test
+    fun `logging observer handles all event branches and prints correctly`() {
+
+        val output = StringBuilder();
+        val loggerFunction: (String) -> Unit = { output.append(it) }
+        val logger = LoggingObserver(verbose = true, loggerFunction)
+        val trade = Trade(
+            buyOrderId = "b",
+            sellOrderId = "s",
+            buyerAgentId = "ba",
+            sellerAgentId = "sa",
+            price = 100.5,
+            quantity = 1,
+            tick = 1,
+        )
+        val metrics = MarketMetrics(1, 100.5, 0.5, 1, 1, listOf(100.5), 0)
+
+        logger.onEvent(MarketEvent.StateChanged(MarketLifecycle.CLOSED, MarketLifecycle.OPEN, tick = 1))
+        logger.onEvent(
+            MarketEvent.OrderSubmitted(
+                Order(
+                    agentId = "x",
+                    side = OrderSide.BUY,
+                    price = 1.0,
+                    quantity = 1,
+                    issuedAt = 1
+                ), tick = 1
+            )
+        )
+        logger.onEvent(
+            MarketEvent.OrderCancelled(
+                Order(
+                    agentId = "x",
+                    side = OrderSide.BUY,
+                    price = 1.0,
+                    quantity = 1,
+                    issuedAt = 1
+                ), tick = 1
+            )
+        )
+        logger.onEvent(MarketEvent.TradeExecuted(trade, tick = 1))
+        logger.onEvent(MarketEvent.TickCompleted(metrics))
+        logger.onEvent(MarketEvent.SimulationEnded(totalTrades = 1, finalTick = 1))
+
+        val text = output.toString()
+        assertContains(text, "STATE")
+        assertContains(text, "TRADE")
+        assertContains(text, "TICK")
+        assertContains(text, "SIMULATION ENDED")
+    }
 
     @Test
     fun `event bus subscribe unsubscribe and publish works`() {
@@ -67,48 +118,6 @@ class ObserverAndSimulationTest {
         assertEquals(listOf(trade), tradeCollector.trades)
     }
 
-/*
-    @Test
-    fun `logging observer handles all event branches`() {
-        val outBackup = System.out
-        val errBackup = System.err
-        val output = ByteArrayOutputStream(1024)
-
-        try {
-            System.setOut(PrintStream(output))
-            System.setErr(PrintStream(output))
-
-            val logger = LoggingObserver(verbose = true)
-            val trade = Trade(
-                buyOrderId = "b",
-                sellOrderId = "s",
-                buyerAgentId = "ba",
-                sellerAgentId = "sa",
-                price = 100.5,
-                quantity = 1,
-                tick = 1,
-            )
-            val metrics = MarketMetrics(1, 100.5, 0.5, 1, 1, listOf(100.5), 0)
-
-            logger.onEvent(MarketEvent.StateChanged(MarketLifecycle.CLOSED, MarketLifecycle.OPEN, tick = 1))
-            logger.onEvent(MarketEvent.OrderSubmitted(Order(agentId = "x", side = OrderSide.BUY, price = 1.0, quantity = 1, issuedAt = 1), tick = 1))
-            logger.onEvent(MarketEvent.OrderCancelled(Order(agentId = "x", side = OrderSide.BUY, price = 1.0, quantity = 1, issuedAt = 1), tick = 1))
-            logger.onEvent(MarketEvent.TradeExecuted(trade, tick = 1))
-            logger.onEvent(MarketEvent.TickCompleted(metrics))
-            logger.onEvent(MarketEvent.SimulationEnded(totalTrades = 1, finalTick = 1))
-
-            val text = output.toString()
-            assertContains(text, "STATE")
-            assertContains(text, "TRADE")
-            assertContains(text, "TICK")
-            assertContains(text, "SIMULATION ENDED")
-        } finally {
-            System.setOut(outBackup)
-            System.setErr(errBackup)
-        }
-    }
-    */
-
     @Test
     fun `simulation run emits events and returns result with derived stats`() {
         val config = SimulationConfig(
@@ -165,5 +174,3 @@ class ObserverAndSimulationTest {
         }
     }
 }
-
-

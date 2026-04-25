@@ -53,7 +53,7 @@ class OrderBook {
 }
 
 
-class Market(
+open class Market(
     val pricingStrategy:  PricingStrategy,
     val clearingStrategy: ClearingStrategy,
     val bus: MarketEventBus = MarketEventBus(),
