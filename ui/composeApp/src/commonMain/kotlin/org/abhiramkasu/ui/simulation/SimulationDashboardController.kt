@@ -1,5 +1,4 @@
 package org.abhiramkasu.ui.simulation
-
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,7 +8,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import marketsim.core.SimulationTickSnapshot
-
 data class DashboardUiState(
     val form: SimulationFormState = SimulationFormState(),
     val isRunning: Boolean = false,
@@ -26,16 +24,13 @@ data class DashboardUiState(
     val statusText: String = "Configure parameters and start the simulation.",
     val validationError: String? = null,
 )
-
 class SimulationDashboardController(
     private val scope: CoroutineScope,
     private val runnerFactory: () -> SimulationRunner,
 ) {
     var state by mutableStateOf(DashboardUiState())
         private set
-
     private var runJob: Job? = null
-
     fun updateForm(transform: (SimulationFormState) -> SimulationFormState) {
         if (state.isRunning) return
         state = state.copy(
@@ -43,15 +38,12 @@ class SimulationDashboardController(
             validationError = null,
         )
     }
-
     fun start() {
         if (state.isRunning) return
-
         val config = state.form.toConfigOrError().getOrElse { error ->
             state = state.copy(validationError = error.message ?: "Invalid configuration.")
             return
         }
-
         val runner = runnerFactory()
         state = DashboardUiState(
             form = state.form,
@@ -59,7 +51,6 @@ class SimulationDashboardController(
             logs = listOf("Simulation started with ${config.totalTicks} ticks."),
             statusText = "Running...",
         )
-
         runJob = scope.launch {
             try {
                 runner.updates(config).collectLatest { update ->
@@ -88,12 +79,10 @@ class SimulationDashboardController(
             }
         }
     }
-
     fun stop() {
         runJob?.cancel()
         runJob = null
     }
-
     fun resetView() {
         stop()
         state = DashboardUiState(
@@ -101,13 +90,11 @@ class SimulationDashboardController(
             logs = listOf("View reset. Start to run again."),
         )
     }
-
     private fun onTick(snapshot: SimulationTickSnapshot) {
         val updatedSeries = buildList {
             addAll(state.pricePoints.takeLast(299))
             snapshot.lastPrice?.let { add(ChartPoint(snapshot.tick, it)) }
         }
-
         state = state.copy(
             currentTick = snapshot.tick,
             lifecycle = snapshot.lifecycle.name,
@@ -121,9 +108,7 @@ class SimulationDashboardController(
             statusText = "Tick ${snapshot.tick} processed.",
         )
     }
-
     private fun appendLog(message: String) {
         state = state.copy(logs = (state.logs + message).takeLast(120))
     }
 }
-

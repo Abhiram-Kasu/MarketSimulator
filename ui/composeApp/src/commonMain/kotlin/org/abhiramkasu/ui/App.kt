@@ -1,5 +1,4 @@
 package org.abhiramkasu.ui
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -56,7 +55,6 @@ import org.abhiramkasu.ui.simulation.FakeSimulationRunner
 import org.abhiramkasu.ui.simulation.PriceChart
 import org.abhiramkasu.ui.simulation.SimulationDashboardController
 import org.abhiramkasu.ui.simulation.SimulationRunner
-
 @Composable
 @Preview
 fun App(runnerFactory: () -> SimulationRunner = { FakeSimulationRunner() }) {
@@ -65,7 +63,6 @@ fun App(runnerFactory: () -> SimulationRunner = { FakeSimulationRunner() }) {
         SimulationDashboardController(scope = scope, runnerFactory = runnerFactory)
     }
     val state = controller.state
-
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Color(0xFF7CC4FA),
@@ -155,12 +152,10 @@ fun App(runnerFactory: () -> SimulationRunner = { FakeSimulationRunner() }) {
         }
     }
 }
-
 @Composable
 private fun Dashboard(state: DashboardUiState, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = modifier) {
         Header(state = state)
-
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)),
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -170,7 +165,6 @@ private fun Dashboard(state: DashboardUiState, modifier: Modifier = Modifier) {
                 PriceChart(points = state.pricePoints, modifier = Modifier.fillMaxWidth().weight(1f))
             }
         }
-
         Card(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f)),
             modifier = Modifier.fillMaxWidth().height(180.dp),
@@ -187,7 +181,6 @@ private fun Dashboard(state: DashboardUiState, modifier: Modifier = Modifier) {
         }
     }
 }
-
 @Composable
 private fun Header(state: DashboardUiState) {
     Card(
@@ -212,13 +205,11 @@ private fun Header(state: DashboardUiState) {
         }
     }
 }
-
 private fun formatDecimal(value: Double, decimals: Int): String {
     val scale = 10.0.pow(decimals)
     val rounded = round(value * scale) / scale
     return rounded.toString()
 }
-
 @Composable
 private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
@@ -231,7 +222,6 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
         }
     }
 }
-
 @Composable
 private fun ControlPanel(
     state: DashboardUiState,
@@ -274,31 +264,25 @@ private fun ControlPanel(
                     TextButton(onClick = onReset, modifier = Modifier.weight(1f)) { Text("Reset") }
                 }
             }
-
             item { SectionTitle("Runtime") }
             item { NumberField("Total ticks", state.form.totalTicks, onTotalTicksChange, !state.isRunning) }
             item { NumberField("Tick delay (ms)", state.form.tickDelayMs, onTickDelayChange, !state.isRunning) }
-
             item { SectionTitle("Agents") }
             item { NumberField("Random buyers", state.form.randomBuyers, onRandomBuyersChange, !state.isRunning) }
             item { NumberField("Random sellers", state.form.randomSellers, onRandomSellersChange, !state.isRunning) }
             item { NumberField("Trend followers", state.form.trendFollowers, onTrendFollowersChange, !state.isRunning) }
             item { NumberField("Market makers", state.form.marketMakers, onMarketMakersChange, !state.isRunning) }
-
             item { SectionTitle("Price Range") }
             item { NumberField("Min price", state.form.minPrice, onMinPriceChange, !state.isRunning) }
             item { NumberField("Max price", state.form.maxPrice, onMaxPriceChange, !state.isRunning) }
             item { NumberField("Max quantity", state.form.maxQuantity, onMaxQuantityChange, !state.isRunning) }
-
             item { SectionTitle("Trend Follower") }
             item { NumberField("Trend window", state.form.trendWindow, onTrendWindowChange, !state.isRunning) }
             item { NumberField("Trend order qty", state.form.trendOrderQuantity, onTrendOrderQuantityChange, !state.isRunning) }
-
             item { SectionTitle("Market Maker") }
             item { NumberField("Maker spread", state.form.makerSpread, onMakerSpreadChange, !state.isRunning) }
             item { NumberField("Maker order qty", state.form.makerOrderQuantity, onMakerOrderQuantityChange, !state.isRunning) }
             item { NumberField("Fallback price", state.form.fallbackPrice, onFallbackPriceChange, !state.isRunning) }
-
             item { SectionTitle("Strategies") }
             item {
                 EnumSelector(
@@ -323,12 +307,10 @@ private fun ControlPanel(
         }
     }
 }
-
 @Composable
 private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface), maxLines = 1)
 }
-
 @Composable
 private fun NumberField(label: String, value: String, onValueChange: (String) -> Unit, enabled: Boolean) {
     OutlinedTextField(
@@ -349,7 +331,6 @@ private fun NumberField(label: String, value: String, onValueChange: (String) ->
         modifier = Modifier.fillMaxWidth(),
     )
 }
-
 @Composable
 private fun <T> EnumSelector(
     label: String,
@@ -361,7 +342,6 @@ private fun <T> EnumSelector(
 ) {
     var expanded by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf(value) }
-
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = label,
@@ -369,27 +349,20 @@ private fun <T> EnumSelector(
             maxLines = 1
         )
         Spacer(modifier = Modifier.height(6.dp))
-
-
-        // Using horizontalScroll or FlowRow here might be needed if you have many values!
         FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .selectableGroup(),
-            // horizontalArrangement handles the gap between items on the SAME row
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            // verticalArrangement handles the gap between DIFFERENT rows when they wrap
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             values.forEach { candidate ->
                 val isSelected = (candidate == selected)
-
                 OutlinedButton(
                     onClick = {
                         selected = candidate
                         onSelect(candidate)
                     },
-                    // Notice we REMOVED Modifier.weight(1f) here so they size to their text naturally
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                         contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
@@ -404,6 +377,4 @@ private fun <T> EnumSelector(
             }
         }
     }
-        
-    
 }

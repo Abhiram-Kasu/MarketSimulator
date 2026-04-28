@@ -1,17 +1,14 @@
 package marketsim.core
-
 enum class PricingMode(val label: String) {
     BUYER("Buyer"),
     SELLER("Seller"),
     MIDPOINT("Midpoint"),
     UNIFORM_AUCTION("Uniform Auction"),
 }
-
 enum class ClearingMode(val label: String) {
     CONTINUOUS_DOUBLE_AUCTION("Continuous Double Auction"),
     CALL_AUCTION("Call Auction"),
 }
-
 data class SimulationUiConfig(
     val totalTicks: Int,
     val tickDelayMs: Long,
@@ -30,7 +27,6 @@ data class SimulationUiConfig(
     val pricingMode: PricingMode,
     val clearingMode: ClearingMode,
 )
-
 data class SimulationTickSnapshot(
     val tick: Int,
     val lifecycle: MarketLifecycle,
@@ -41,7 +37,6 @@ data class SimulationTickSnapshot(
     val openOrders: Int,
     val totalTrades: Int,
 )
-
 fun SimulationUiConfig.toSimulationConfig(): SimulationConfig {
     val pricing = when (pricingMode) {
         PricingMode.BUYER -> BuyerPricingStrategy
@@ -49,12 +44,10 @@ fun SimulationUiConfig.toSimulationConfig(): SimulationConfig {
         PricingMode.MIDPOINT -> MidpointPricingStrategy
         PricingMode.UNIFORM_AUCTION -> UniformAuctionPricingStrategy()
     }
-
     val clearing = when (clearingMode) {
         ClearingMode.CONTINUOUS_DOUBLE_AUCTION -> ContinuousDoubleAuctionStrategy
         ClearingMode.CALL_AUCTION -> CallAuctionStrategy
     }
-
     return SimulationConfig(
         totalTicks = totalTicks,
         agentSpecs = toAgentSpecs(),
@@ -63,10 +56,8 @@ fun SimulationUiConfig.toSimulationConfig(): SimulationConfig {
         orderBookPruneAge = 25,
     )
 }
-
 private fun SimulationUiConfig.toAgentSpecs(): List<AgentSpec> {
     val specs = mutableListOf<AgentSpec>()
-
     repeat(randomBuyers) { index ->
         specs += AgentSpec.RandomBuyerSpec(
             id = "rb-${index + 1}",
@@ -76,7 +67,6 @@ private fun SimulationUiConfig.toAgentSpecs(): List<AgentSpec> {
             seed = (index + 1).toLong(),
         )
     }
-
     repeat(randomSellers) { index ->
         specs += AgentSpec.RandomSellerSpec(
             id = "rs-${index + 1}",
@@ -86,7 +76,6 @@ private fun SimulationUiConfig.toAgentSpecs(): List<AgentSpec> {
             seed = (index + 500).toLong(),
         )
     }
-
     repeat(trendFollowers) { index ->
         specs += AgentSpec.TrendFollowerSpec(
             id = "tf-${index + 1}",
@@ -94,7 +83,6 @@ private fun SimulationUiConfig.toAgentSpecs(): List<AgentSpec> {
             orderQty = trendOrderQuantity,
         )
     }
-
     repeat(marketMakers) { index ->
         specs += AgentSpec.MarketMakerSpec(
             id = "mm-${index + 1}",
@@ -103,7 +91,5 @@ private fun SimulationUiConfig.toAgentSpecs(): List<AgentSpec> {
             fallbackPrice = fallbackPrice,
         )
     }
-
     return specs
 }
-

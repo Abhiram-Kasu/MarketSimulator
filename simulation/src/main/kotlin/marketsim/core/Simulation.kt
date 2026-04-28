@@ -1,6 +1,4 @@
 package marketsim.core
-
-
 data class SimulationConfig(
     val totalTicks: Int,
     val agentSpecs: List<AgentSpec>,
@@ -9,70 +7,43 @@ data class SimulationConfig(
     val orderBookPruneAge: Tick            = 20,
     val agentFactory: AgentFactory         = DefaultAgentFactory(),
 )
-
-
 class Simulation(private val config: SimulationConfig) {
-
     val market: Market = Market(
         pricingStrategy  = config.pricingStrategy,
         clearingStrategy = config.clearingStrategy,
     )
-
     val bus: MarketEventBus get() = market.bus
-
     private val agents: List<Agent> = config.agentSpecs.map { config.agentFactory.create(it) }
-
-    /**
-     * Registers the [observer] with the event bus before the run begins.
-     * Returns [this] for a fluent builder-style setup.
-     */
     fun addObserver(observer: MarketObserver): Simulation {
         bus.subscribe(observer)
         return this
     }
-
-    /**
-     * Runs the full simulation synchronously.
-     * Returns a summary of all trades executed.
-     */
     fun run(): SimulationResult {
         repeat(config.totalTicks) { tickIndex ->
             market.currentTick = tickIndex + 1
             runTick()
         }
-
         val totalTrades = market.allTrades.size
         bus.publish(MarketEvent.SimulationEnded(totalTrades, market.currentTick))
-
         return SimulationResult(
             trades       = market.allTrades.toList(),
             priceHistory = market.priceHistory.toList(),
             totalTicks   = config.totalTicks,
         )
     }
-
     private fun runTick() {
-        // 1. Open
         market.open().getOrThrow()
-
-        // 2. Agents act
         agents.forEach { agent ->
             val snapshot = buildSnapshot(agent)
             agent.act(snapshot) { order ->
                 market.submitOrder(order).getOrElse {
-                    // Log but don't crash — a single agent's bad order shouldn't halt the sim
                     println("[WARN] Agent ${agent.id} order rejected: ${it.message}")
                 }
             }
         }
-
-        // 3. Clear (state machine handles CLEARING → SETTLED internally)
         market.beginClearing().getOrThrow()
-
-        // 4. Prune old orders
         market.orderBook.pruneSettled(market.currentTick, config.orderBookPruneAge)
     }
-
     private fun buildSnapshot(agent: Agent): MarketSnapshot = MarketSnapshot(
         tick          = market.currentTick,
         lastPrice     = market.lastPrice,
@@ -82,8 +53,6 @@ class Simulation(private val config: SimulationConfig) {
         myOpenOrders  = market.orderBook.snapshotFor(agent.id),
     )
 }
-
-
 data class SimulationResult(
     val trades: List<Trade>,
     val priceHistory: List<Price>,

@@ -1,5 +1,4 @@
 package org.abhiramkasu.ui.simulation.jvm
-
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -13,24 +12,19 @@ import marketsim.core.SimulationUiConfig
 import marketsim.core.toSimulationConfig
 import org.abhiramkasu.ui.simulation.SimulationRunner
 import org.abhiramkasu.ui.simulation.SimulationUpdate
-
 class JvmSimulationRunner : SimulationRunner {
     override fun updates(config: SimulationUiConfig): Flow<SimulationUpdate> = callbackFlow {
         val simulation = Simulation(config.toSimulationConfig())
-
         var totalTrades = 0
-
         val observer = object : MarketObserver {
             override fun onEvent(event: MarketEvent) {
                 when (event) {
                     is MarketEvent.StateChanged -> {
                         trySend(SimulationUpdate.Log("Tick ${event.tick}: ${event.previous} -> ${event.next}"))
                     }
-
                     is MarketEvent.TradeExecuted -> {
                         totalTrades += 1
                     }
-
                     is MarketEvent.TickCompleted -> {
                         trySend(
                             SimulationUpdate.Tick(
@@ -48,18 +42,14 @@ class JvmSimulationRunner : SimulationRunner {
                         )
                         if (config.tickDelayMs > 0L) Thread.sleep(config.tickDelayMs)
                     }
-
                     is MarketEvent.SimulationEnded -> {
                         trySend(SimulationUpdate.Finished(event.finalTick, event.totalTrades))
                     }
-
                     else -> Unit
                 }
             }
         }
-
         simulation.addObserver(observer)
-
         val runJob = launch(Dispatchers.Default) {
             try {
                 trySend(
@@ -74,11 +64,8 @@ class JvmSimulationRunner : SimulationRunner {
                 close()
             }
         }
-
         awaitClose {
             runJob.cancel()
         }
     }
 }
-
-

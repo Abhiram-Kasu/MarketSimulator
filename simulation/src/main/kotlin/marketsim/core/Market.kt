@@ -1,27 +1,20 @@
 package marketsim.core
-
-
 class OrderBook {
     private val _buys  = mutableListOf<Order>()
     private val _sells = mutableListOf<Order>()
-
     val buys:  List<Order> get() = _buys.toList()
     val sells: List<Order> get() = _sells.toList()
-
     val bestBid: Price? get() = _buys.filter  { it.status == OrderStatus.PENDING || it.status == OrderStatus.PARTIALLY_FILLED }
                                      .maxOfOrNull { it.price }
     val bestAsk: Price? get() = _sells.filter { it.status == OrderStatus.PENDING || it.status == OrderStatus.PARTIALLY_FILLED }
                                       .minOfOrNull { it.price }
-
     val openOrderCount: Int get() = (_buys + _sells).count {
         it.status == OrderStatus.PENDING || it.status == OrderStatus.PARTIALLY_FILLED
     }
-
     fun add(order: Order) = when (order.side) {
         OrderSide.BUY  -> _buys  += order
         OrderSide.SELL -> _sells += order
     }
-
     fun cancel(orderId: OrderId): Boolean {
         val order = (_buys + _sells).find { it.id == orderId } ?: return false
         if (order.status == OrderStatus.PENDING || order.status == OrderStatus.PARTIALLY_FILLED) {
@@ -30,46 +23,37 @@ class OrderBook {
         }
         return false
     }
-
     fun cancelAllPending() {
         (_buys + _sells).forEach { order ->
             if (order.status == OrderStatus.PENDING || order.status == OrderStatus.PARTIALLY_FILLED)
                 order.status = OrderStatus.CANCELLED
         }
     }
-
-    /** Removes fully settled (filled/cancelled) orders older than [age] ticks. */
     fun pruneSettled(currentTick: Tick, age: Tick = 10) {
         val cutoff = currentTick - age
         _buys.removeAll  { it.issuedAt < cutoff && it.status in listOf(OrderStatus.FILLED, OrderStatus.CANCELLED) }
         _sells.removeAll { it.issuedAt < cutoff && it.status in listOf(OrderStatus.FILLED, OrderStatus.CANCELLED) }
     }
-
     fun snapshotFor(agentId: AgentId): List<Order> =
         (_buys + _sells).filter {
             it.agentId == agentId &&
             (it.status == OrderStatus.PENDING || it.status == OrderStatus.PARTIALLY_FILLED)
         }
 }
-
-
 open class Market(
     val pricingStrategy:  PricingStrategy,
     val clearingStrategy: ClearingStrategy,
     val bus: MarketEventBus = MarketEventBus(),
 ) {
     val orderBook = OrderBook()
-
     internal var currentState: MarketState = ClosedState
     internal var currentTick: Tick = 0
     internal var currentTickVolume: Quantity = 0
     internal val allTrades: MutableList<Trade> = mutableListOf()
     internal val priceHistory: MutableList<Price> = mutableListOf()
-
     val lifecycle: MarketLifecycle get() = currentState.lifecycle
     val lastPrice: Price?          get() = priceHistory.lastOrNull()
     val totalVolume: Quantity       get() = allTrades.sumOf { it.quantity }
-
     internal fun transition(next: MarketState) {
         val prev = currentState
         currentState.onExit(this)
@@ -77,11 +61,9 @@ open class Market(
         currentState.onEnter(this)
         bus.publish(MarketEvent.StateChanged(previous = prev.lifecycle, next = next.lifecycle, tick = currentTick))
     }
-
     fun open(): Result<Unit>                  = currentState.open(this)
     fun submitOrder(order: Order): Result<Unit> = currentState.submitOrder(this, order)
     fun beginClearing(): Result<List<Trade>>  = currentState.beginClearing(this)
-
     fun cancelOrder(orderId: OrderId): Boolean {
         val cancelled = orderBook.cancel(orderId)
         if (cancelled) {
@@ -90,8 +72,6 @@ open class Market(
         }
         return cancelled
     }
-
-
     internal fun buildMetrics(): MarketMetrics {
         val bid = orderBook.bestBid
         val ask = orderBook.bestAsk
